@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQLSynth Chimera — Kiroween 2026 Frankenstein Lab</title>
+  <style>
+    :root {
+      --bg: #04080a;
+      --panel: #0b1418;
+      --border: #173038;
+      --bio: #39ff14;
+      --cyan: #00e5ff;
+      --warn: #ff2e63;
+      --text: #e2f1f4;
+      --muted: #7aa0aa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: radial-gradient(circle at 15% 0%, #0d2226 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 16px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 16px 20px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: 0 0 30px rgba(57, 255, 20, 0.06);
+    }
+    h1 {
+      font-size: 22px; font-weight: 800; letter-spacing: 0.04em;
+      background: linear-gradient(90deg, var(--bio), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .tag {
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      border: 1px solid rgba(57, 255, 20, 0.4); color: var(--bio); background: rgba(57, 255, 20, 0.08);
+    }
+    .grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--cyan); }
+    textarea {
+      width: 100%; min-height: 92px; padding: 12px; border-radius: 10px;
+      background: #030709; border: 1px solid var(--border); color: var(--bio);
+      font-family: inherit; font-size: 13px; line-height: 1.5; resize: vertical;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, select, input[type="range"] { font-family: inherit; }
+    .btn {
+      padding: 9px 14px; border-radius: 9px; border: 1px solid var(--border);
+      background: #0f2026; color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .btn-bio {
+      background: linear-gradient(90deg, #16a34a, #0891b2); border: none; color: #02100a;
+    }
+    .btn-bio:hover { filter: brightness(1.12); color: #02100a; }
+    .btn-stop { background: rgba(255, 46, 99, 0.18); border-color: var(--warn); color: var(--warn); }
+    select {
+      padding: 7px 10px; border-radius: 8px; background: #030709; border: 1px solid var(--border); color: var(--text); font-size: 12px;
+    }
+    canvas {
+      width: 100%; height: 190px; border-radius: 10px;
+      background: #020608; border: 1px solid var(--border); display: block;
+    }
+    .tbl-wrap { max-height: 290px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 7px 9px; text-align: left; border-bottom: 1px solid #10242a; }
+    th { position: sticky; top: 0; background: #081317; color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    tr.active-row { background: rgba(0, 229, 255, 0.16); color: #fff; }
+    tr.anomaly-row { background: rgba(255, 46, 99, 0.16); }
+    tr.active-row.anomaly-row { background: rgba(255, 46, 99, 0.36); }
+    .status { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .err { color: var(--warn); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>⚡ SQLSynth Chimera</h1>
+        <div class="sub">Frankenstein Lab: Relational SQL Engine × Procedural Web Audio Synthesizer × Live FFT Oscilloscope</div>
+      </div>
+      <div class="row">
+        <span class="tag">KIROWEEN 2026 · FRANKENSTEIN</span>
+        <span class="tag" style="border-color:rgba(0,229,255,0.4);color:var(--cyan);">100% BROWSER-NATIVE</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Left: SQL Editor & Live Result Table -->
+      <div class="card">
+        <h2>1. Relational SQL Console</h2>
+        <div class="row">
+          <button class="btn" data-preset="server">🔥 Server Latency Spikes</button>
+          <button class="btn" data-preset="quake">🌋 Pacific Seismic Pulse</button>
+          <button class="btn" data-preset="exo">🪐 Exoplanet Orbits</button>
+        </div>
+        <textarea id="sqlInput">SELECT tick, service, region, latency_ms, cpu_pct, error_rate FROM server_metrics ORDER BY tick ASC</textarea>
+        <div class="row">
+          <button class="btn btn-bio" id="runPlayBtn">▶ Execute SQL &amp; Synthesize</button>
+          <button class="btn btn-stop" id="stopBtn">■ Stop Synth</button>
+          <span id="execMeta" style="font-size:11px;color:var(--muted);">Ready</span>
+        </div>
+        <div id="errBox" class="err"></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead id="thead"></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right: Web Audio Synth + 60fps Oscilloscope -->
+      <div class="card">
+        <h2>2. Bio-Electric Web Audio Synthesizer &amp; Oscilloscope</h2>
+        <canvas id="scope" width="540" height="190"></canvas>
+
+        <div class="row">
+          <label style="font-size:11px;color:var(--muted);">Scale
+            <select id="scaleSel">
+              <option value="minor">Dark Minor</option>
+              <option value="phrygian">Frankenstein Phrygian</option>
+              <option value="dorian">Cyber Dorian</option>
+              <option value="pentatonic">Ambient Pentatonic</option>
+            </select>
+          </label>
+          <label style="font-size:11px;color:var(--muted);">Pitch Col
+            <select id="pitchSel"></select>
+          </label>
+          <label style="font-size:11px;color:var(--muted);">Filter Col
+            <select id="modSel"></select>
+          </label>
+          <label style="font-size:11px;color:var(--muted);">BPM <span id="bpmVal">132</span>
+            <input id="bpmRange" type="range" min="70" max="200" value="132" style="width:90px;vertical-align:middle;" />
+          </label>
+        </div>
+
+        <div class="status">
+          <span id="nowPlaying">Playhead: idle — click "Execute SQL &amp; Synthesize"</span>
+          <span id="anomalyCount" style="color:var(--warn);">Anomalies: 0</span>
+        </div>
+
+        <div style="font-size:11px;color:var(--muted);line-height:1.6;border-top:1px solid var(--border);padding-top:10px;">
+          <strong style="color:var(--bio);">How the Chimera works:</strong> Every SQL row compiles into a quantized polyphonic note. Normal metrics play clean triangle-wave fifths; statistical spikes (&ge;78th percentile) automatically morph into distorted sawtooth <strong>tritone alarm chords</strong> and flash crimson on the table &amp; oscilloscope—letting you <em>hear</em> database anomalies in real time.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { executeSql } from "./lib/sql-engine.mjs";
+    import { compileRowsToScore } from "./lib/synth-mapper.mjs";
+
+    const PRESETS = {
+      server: "SELECT tick, service, region, latency_ms, cpu_pct, error_rate FROM server_metrics ORDER BY tick ASC",
+      quake: "SELECT id, zone, magnitude, depth_km, energy_idx FROM earthquakes WHERE magnitude >= 3.5 ORDER BY id ASC",
+      exo: "SELECT idx, name, orbit_days, radius_earth, temp_k FROM exoplanets ORDER BY temp_k ASC",
+    };
+
+    let audioCtx = null;
+    let analyser = null;
+    let timerId = null;
+    let currentResult = null;
+    let currentScore = null;
+    let playStep = -1;
+
+    const sqlInput = document.getElementById("sqlInput");
+    const errBox = document.getElementById("errBox");
+    const execMeta = document.getElementById("execMeta");
+    const thead = document.getElementById("thead");
+    const tbody = document.getElementById("tbody");
+    const scaleSel = document.getElementById("scaleSel");
+    const pitchSel = document.getElementById("pitchSel");
+    const modSel = document.getElementById("modSel");
+    const bpmRange = document.getElementById("bpmRange");
+    const bpmVal = document.getElementById("bpmVal");
+    const nowPlaying = document.getElementById("nowPlaying");
+    const anomalyCount = document.getElementById("anomalyCount");
+    const canvas = document.getElementById("scope");
+    const ctx2d = canvas.getContext("2d");
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        const comp = audioCtx.createDynamicsCompressor();
+        analyser.connect(comp);
+        comp.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function renderTable(res, score) {
+      thead.innerHTML = "<tr>" + res.columns.map((c) => `<th>${c}</th>`).join("") + "</tr>";
+      tbody.innerHTML = res.rows
+        .map((r, i) => {
+          const note = score.notes[i];
+          const cls = note?.isAnomaly ? "anomaly-row" : "";
+          return `<tr id="row-${i}" class="${cls}">` + res.columns.map((c) => `<td>${r[c]}</td>`).join("") + "</tr>";
+        })
+        .join("");
+    }
+
+    function runQuery(keepCols = false) {
+      errBox.textContent = "";
+      try {
+        currentResult = executeSql(sqlInput.value);
+        execMeta.textContent = `${currentResult.rows.length} rows · ${currentResult.executionMs} ms`;
+        if (!keepCols) {
+          const opts = currentResult.numericColumns.map((c) => `<option value="${c}">${c}</option>`).join("");
+          pitchSel.innerHTML = opts;
+          modSel.innerHTML = opts;
+          if (currentResult.numericColumns.length > 1) {
+            pitchSel.value = currentResult.numericColumns[1];
+            modSel.value = currentResult.numericColumns[currentResult.numericColumns.length - 1];
+          }
+        }
+        currentScore = compileRowsToScore(currentResult, {
+          scale: scaleSel.value,
+          pitchCol: pitchSel.value,
+          modCol: modSel.value,
+        });
+        const anoms = currentScore.notes.filter((n) => n.isAnomaly).length;
+        anomalyCount.textContent = `Anomalies: ${anoms} / ${currentScore.notes.length}`;
+        renderTable(currentResult, currentScore);
+        return true;
+      } catch (e) {
+        errBox.textContent = e.message;
+        return false;
+      }
+    }
+
+    function triggerNote(note, stepMs) {
+      if (!audioCtx || !analyser) return;
+      const now = audioCtx.currentTime;
+      const dur = Math.max(0.12, (stepMs / 1000) * 0.85);
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(note.cutoffHz, now);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(note.isAnomaly ? 0.22 : 0.14, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      const osc1 = audioCtx.createOscillator();
+      osc1.type = note.waveform;
+      osc1.frequency.setValueAtTime(note.freq, now);
+
+      const osc2 = audioCtx.createOscillator();
+      osc2.type = "sine";
+      osc2.frequency.setValueAtTime(note.chordFreq, now);
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain);
+      gain.connect(analyser);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + dur + 0.03);
+      osc2.stop(now + dur + 0.03);
+    }
+
+    function stopSynth() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      document.querySelectorAll("tr.active-row").forEach((el) => el.classList.remove("active-row"));
+      playStep = -1;
+    }
+
+    function startSynth() {
+      stopSynth();
+      if (!runQuery(true) || !currentScore || currentScore.notes.length === 0) return;
+      ensureAudio();
+      const stepMs = Math.round((60 / Number(bpmRange.value)) * 500);
+      playStep = 0;
+
+      const tick = () => {
+        if (!currentScore || currentScore.notes.length === 0) return;
+        document.querySelectorAll("tr.active-row").forEach((el) => el.classList.remove("active-row"));
+        const note = currentScore.notes[playStep];
+        const tr = document.getElementById(`row-${playStep}`);
+        if (tr) tr.classList.add("active-row");
+        triggerNote(note, stepMs);
+        nowPlaying.textContent = `Row #${playStep + 1}/${currentScore.notes.length} · ${note.freq} Hz (${note.waveform})${note.isAnomaly ? " ⚠ ANOMALY TRITONE" : ""}`;
+        playStep = (playStep + 1) % currentScore.notes.length;
+      };
+      tick();
+      timerId = setInterval(tick, stepMs);
+    }
+
+    function drawScope() {
+      requestAnimationFrame(drawScope);
+      ctx2d.fillStyle = "#020608";
+      ctx2d.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Grid lines
+      ctx2d.strokeStyle = "#0d242a";
+      ctx2d.lineWidth = 1;
+      for (let y = 38; y < canvas.height; y += 38) {
+        ctx2d.beginPath(); ctx2d.moveTo(0, y); ctx2d.lineTo(canvas.width, y); ctx2d.stroke();
+      }
+
+      const isAnom = currentScore && playStep >= 0 && currentScore.notes[(playStep - 1 + currentScore.notes.length) % currentScore.notes.length]?.isAnomaly;
+      ctx2d.strokeStyle = isAnom ? "#ff2e63" : "#39ff14";
+      ctx2d.lineWidth = 2.2;
+      ctx2d.beginPath();
+
+      if (analyser) {
+        const buf = new Uint8Array(analyser.fftSize);
+        analyser.getByteTimeDomainData(buf);
+        const slice = canvas.width / buf.length;
+        for (let i = 0; i < buf.length; i++) {
+          const y = (buf[i] / 128.0) * (canvas.height / 2);
+          if (i === 0) ctx2d.moveTo(0, y); else ctx2d.lineTo(i * slice, y);
+        }
+      } else {
+        const t = performance.now() / 400;
+        for (let x = 0; x < canvas.width; x += 4) {
+          const y = canvas.height / 2 + Math.sin(x * 0.03 + t) * 18 * Math.cos(x * 0.008);
+          if (x === 0) ctx2d.moveTo(x, y); else ctx2d.lineTo(x, y);
+        }
+      }
+      ctx2d.stroke();
+    }
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sqlInput.value = PRESETS[btn.dataset.preset];
+        runQuery(false);
+        if (timerId) startSynth();
+      });
+    });
+    document.getElementById("runPlayBtn").addEventListener("click", startSynth);
+    document.getElementById("stopBtn").addEventListener("click", stopSynth);
+    scaleSel.addEventListener("change", () => runQuery(true));
+    pitchSel.addEventListener("change", () => runQuery(true));
+    modSel.addEventListener("change", () => runQuery(true));
+    bpmRange.addEventListener("input", () => {
+      bpmVal.textContent = bpmRange.value;
+      if (timerId) startSynth();
+    });
+
+    runQuery(false);
+    drawScope();
+  </script>
+</body>
+</html>

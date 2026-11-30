@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Verify SQLSynth Chimera Engine",
+  "description": "Runs the SQL engine and sonification unit tests whenever core engine files change.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/*.mjs", "tests/*.mjs"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Run `npm test` to confirm all SQL parser and Web Audio sonification mapper unit tests pass with zero regressions."
+  }
+}

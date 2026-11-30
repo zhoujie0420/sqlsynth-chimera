@@ -1,0 +1,10 @@
+{
+  "name": "sqlsynth-chimera",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Frankenstein Chimera: In-Browser SQL Query Engine stitched to a Procedural Web Audio Synthesizer & Real-Time FFT Oscilloscope",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/sql-engine.test.mjs"
+  }
+}
